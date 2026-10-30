@@ -374,6 +374,7 @@ else (()=>{
    }
   }catch(error){
    $('status').textContent=error.message||'Lecture impossible.';
+   if(!snapshot){$('count').textContent='État indisponible';$('table-view').hidden=true;$('cards-view').hidden=true}
    if(contextIntent)showInlinePolicyStatus('Impossible de charger la cible depuis LERD. Fermez cette fenêtre puis réessayez.');
   }
   finally{$('refresh').disabled=false}

@@ -38,13 +38,14 @@ assert.match(html,/value="404">404 · Introuvable/);
 assert.match(html,/Basic Auth conserve le code 401/);
 assert.match(html,/<details class="lerd-card">/);
 assert.match(html,/@media\(max-width:40rem\)/);
-// L'échelle de lecture peut varier ; palette et famille restent celles de LERD.
+// Le kit injecté par LERD fournit la typographie et la palette.
 assert.doesNotMatch(css,/#[a-f0-9]{3,8}\b/i); // Colors use native palette tokens only.
 assert.doesNotMatch(css,/--lerd-[a-z-]+\s*:/i);
 assert.match(html,/<body class="access-sharing">/);
-assert.match(css,/body\.access-sharing\{font-size:14px;line-height:1\.6/);
-assert.match(css,/body\.access-sharing \.lerd-mono\{font-size:12px/);
-assert.match(css,/min-height:36px;height:auto;font-size:14px/);
+assert.doesNotMatch(css,/body\.access-sharing\s*(?:h[123]|table|\.lerd-pill)?\s*\{font-size:/);
+assert.doesNotMatch(css,/var\(--lerd-bg\)/); // Jeton absent du contrat natif.
+assert.match(css,/@media\(pointer:coarse\),\(max-width:760px\)/);
+assert.match(css,/min-height:44px;height:auto/);
 assert.match(css,/\.target-actions\{gap:\.5rem/);
 assert.match(css,/\.inline-policy \.dialog-shell\{[^}]*100dvh - 4rem/);
 assert.match(html,/id="view-mode"/);

@@ -3,19 +3,13 @@
 <head>
  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Accès et partages</title>
  <style>
-  body.access-sharing{font-size:14px;line-height:1.6}
-  body.access-sharing h1{font-size:20px}body.access-sharing h2{font-size:18px}body.access-sharing h3{font-size:15px}
-  body.access-sharing table{font-size:14px}body.access-sharing th,body.access-sharing .lerd-muted,body.access-sharing .lerd-label,body.access-sharing .lerd-pill,body.access-sharing .lerd-mono{font-size:12px}
-  th,td{padding:.75rem}
-  body.access-sharing button,body.access-sharing input:not([type="checkbox"],[type="radio"]),body.access-sharing select{min-height:36px;height:auto;font-size:14px;line-height:1.4;padding-block:.5rem}
-  body.access-sharing textarea{font-size:14px;line-height:1.6}
-  input[type="checkbox"],input[type="radio"]{width:18px;height:18px}
+  /* Typography, controls and theme synchronization come from LERD's injected kit. */
   #existing-users{display:grid;gap:.5rem}#existing-users label{display:flex;align-items:center;gap:.5rem;min-height:36px}
   .inheritance-choice{display:flex;align-items:center;gap:.5rem;min-height:36px;margin-block:.75rem}
   .table-scroll{overflow-x:auto}
   .inventory-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem}
   .project-heading,.target-actions,.target-status{display:flex;align-items:center;flex-wrap:wrap;gap:.75rem}
-  .project-heading{margin-bottom:.75rem}body.access-sharing .project-heading button{font-size:16px}
+  .project-heading{margin-bottom:.75rem}
   .project-group:not(:first-child) td{padding-top:1.5rem}
   .target-worktree{padding-left:2rem}.target-site{padding-left:1.25rem}
   .target-actions{gap:.5rem}.target-status{gap:.4rem}
@@ -52,14 +46,17 @@
   .inventory-toolbar{display:grid;grid-template-columns:minmax(15rem,2fr) repeat(3,minmax(9rem,1fr));gap:.5rem}
   .inventory-toolbar input,.inventory-toolbar select{width:100%;min-width:0;box-sizing:border-box}
   .list-options{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin-top:.75rem}
-  #count{margin-left:auto}#status{margin-block:.6rem;font-size:12px}
+  .option-field{display:flex;align-items:center;gap:.5rem;min-width:0;max-width:100%}
+  .option-field select{min-width:0}
+  .policy-warning{color:var(--lerd-warn)}
+  #count{margin-left:auto}#status{margin-block:.6rem}
   .table-scroll table{width:100%;table-layout:fixed}
   .table-scroll th:nth-child(1){width:32%}.table-scroll th:nth-child(2){width:14%}
   .table-scroll th:nth-child(3){width:14%}.table-scroll th:nth-child(4){width:20%}
   .table-scroll th:nth-child(5){width:20%}
   .table-scroll th,.table-scroll td{padding:.65rem;white-space:normal;vertical-align:middle;overflow-wrap:anywhere}
-  .table-scroll .project-group td{padding:.45rem .65rem;background:var(--lerd-bg)}
-  .project-heading{margin:0;gap:.5rem}.project-heading button{background:transparent;border:0;padding:.25rem;font-weight:650;text-align:left}
+  .table-scroll .project-group td{padding:.45rem .65rem;background:var(--lerd-card)}
+  .project-heading{margin:0;gap:.5rem}.project-heading button{height:auto;min-height:28px;max-width:100%;white-space:normal;overflow-wrap:anywhere;text-align:left}
   .project-heading .lerd-pill{font-weight:400;text-transform:none;letter-spacing:normal}
   .project-heading button:disabled{opacity:1}
   .target-link{display:block;min-height:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:.3rem;font-size:12px}
@@ -71,7 +68,9 @@
   .lerd-pill.neutral{color:var(--lerd-text-muted);background:color-mix(in srgb,var(--lerd-text-muted) 8%,transparent)}
   .target-card .lerd-pill{width:fit-content}#cards-view{gap:.65rem}.project-card{padding:.65rem}.target-grid{margin-top:.5rem;gap:.6rem}
   @media(max-width:1100px){.inventory-toolbar{grid-template-columns:repeat(3,minmax(0,1fr))}#search{grid-column:1/-1}.list-options{gap:.4rem}}
-  @media(max-width:760px){.inventory-toolbar{grid-template-columns:1fr}#count{margin-left:0;flex-basis:100%}.target-grid{grid-template-columns:1fr}.project-heading button{flex:1}.project-heading .lerd-pill{font-size:11px}.list-options label{display:none}.list-options select{max-width:48%}}
+  @media(max-width:760px){.inventory-toolbar{grid-template-columns:1fr}#count{margin-left:0;flex-basis:100%}.target-grid{grid-template-columns:1fr}.project-heading button{flex:1}.list-options select{max-width:100%}.inventory-heading{align-items:flex-start}.inventory-heading>div{min-width:0}}
+  /* Touch targets are a layout adaptation; colours and font families remain native. */
+  @media(pointer:coarse),(max-width:760px){body.access-sharing button,body.access-sharing input:not([type="checkbox"],[type="radio"]),body.access-sharing select{min-height:44px;height:auto;white-space:normal}body.access-sharing input:not([type="checkbox"],[type="radio"]),body.access-sharing select,body.access-sharing textarea{font-size:16px}.target-link{min-height:44px;display:flex;align-items:center;white-space:normal;overflow-wrap:anywhere}.inheritance-choice,#existing-users label{min-height:44px}}
   :focus-visible{outline:2px solid var(--lerd-accent);outline-offset:3px}
  </style>
 </head>
@@ -90,9 +89,9 @@
    </select>
   </div>
   <div class="lerd-toolbar list-options">
-   <label for="sort-by">Trier par</label>
+   <div class="option-field"><label for="sort-by">Trier par</label>
    <select id="sort-by"><option value="activity">Activité (actifs d’abord)</option><option value="name">Nom</option><option value="protection">Protection</option></select>
-   <label for="view-mode">Affichage</label><select id="view-mode"><option value="table">Arborescence</option><option value="cards">Cartes</option></select>
+   </div><div class="option-field"><label for="view-mode">Affichage</label><select id="view-mode"><option value="table">Arborescence</option><option value="cards">Cartes</option></select></div>
    <button id="expand-all" type="button">Tout déplier</button><button id="collapse-all" type="button">Tout replier</button>
    <button id="reset-filters" type="button">Effacer les filtres</button>
    <span id="count" class="lerd-pill">Chargement…</span>
@@ -114,7 +113,7 @@
   <section class="dialog-body lerd-section">
    <h2 id="dialog-title">Protection d’accès</h2>
    <p id="target-label" class="lerd-muted"></p>
-   <p id="policy-status" role="status" aria-live="polite" class="lerd-pill">En attente de la politique native…</p>
+   <p id="policy-status" role="status" aria-live="polite" class="lerd-muted">En attente de la politique native…</p>
    <section id="inheritance-field" class="lerd-card lerd-section" hidden>
     <p id="inheritance-badge" class="lerd-pill accent"></p>
     <label class="inheritance-choice"><input id="inherit-parent" type="checkbox"> Utiliser les règles du projet parent</label>
@@ -202,7 +201,7 @@
    <h2 id="confirm-title">Confirmer l’application</h2>
    <p id="confirm-target" class="lerd-muted"></p>
    <div class="lerd-card"><p id="confirm-summary" class="lerd-muted"></p></div>
-   <p id="confirm-warning" class="lerd-pill warn" hidden>Cette modification peut ouvrir l’accès ou supprimer un compte. Vérifiez la cible avant de continuer.</p>
+   <p id="confirm-warning" class="policy-warning" hidden>Cette modification peut ouvrir l’accès ou supprimer un compte. Vérifiez la cible avant de continuer.</p>
   </section>
    <div class="dialog-actions lerd-toolbar">
     <button id="back-to-policy" type="button">Revenir au formulaire</button>

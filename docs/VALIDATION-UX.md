@@ -1,0 +1,81 @@
+# Harmonisation native — 31 octobre 2026
+
+Version **0.2.0-beta.5**, installée sur l'instance personnelle d'intégration.
+Référence : guide officiel
+[Looking like lerd](https://github.com/lerd-env/lerd/blob/main/docs/features/plugins.md#looking-like-lerd),
+consulté le 31 octobre 2026, et kit du cœur personnel compatible.
+
+## Changements
+
+- Typographie, titres, badges et contrôles desktop fournis par le kit injecté par LERD.
+- Couleurs issues des variables natives ; remplacement du jeton absent `--lerd-bg`
+  par `--lerd-card`. Aucun thème, police externe ou synchronisation de thème ajouté.
+- Adaptation tactile : cibles de 44 px et champs de 16 px sur écran étroit ou
+  pointeur grossier. Il s'agit d'une adaptation du plugin, pas d'une exigence LERD.
+- Libellés de tri et de vue visibles et groupés avec leur contrôle sur mobile.
+- Phrases longues du statut et de l'avertissement en texte normal, badges réservés
+  aux indications courtes. Confirmation et contrôle de révision conservés.
+- Échec initial de lecture : compteur « État indisponible », sans tableau vide
+  ni mention « Chargement… » persistante. Actualisation toujours disponible.
+
+## Validation réalisée
+
+| Environnement | Version vérifiée | Utilisation réelle |
+|---|---|---|
+| Poste de développement | Windows 11 Professionnel pour les Stations de travail, build 26300 | Sources, Git, contrôles Node |
+| Node.js Windows | 24.22.1 | Syntaxe et contrat UI |
+| WSL2 | Debian 13, noyau 6.18.54.1-microsoft-standard-WSL2 | 27 tests Python, Python 3.13.5 |
+| Navigateur | Chrome Windows 156.0.8078.74 | Prévisualisation fictive et intégration réelle |
+| Hôte d'intégration | Proxmox VE 9.2.25, noyau 7.0.14-25-pve | Hébergement LXC |
+| Conteneur d'intégration | Debian 13.7, Python 3.13.5 | Installation et exécution du plugin |
+| Cœur installé | 1.38.0-beta.3-share-access.5, commit f088cd5 | API natives et kit visuel |
+| Sources du cœur utilisées pour la prévisualisation | Branche feature/share-access, commit 13b0986 | Lecture du kit et de la procédure d'installation |
+| macOS / Safari / iOS physique | Non testés | Aucune compatibilité validée par cette livraison |
+
+Le plugin est constitué de Python et JavaScript interprétés : aucun binaire à
+compiler pour cette modification. **Le cœur LERD n'a pas été recompilé dans WSL**.
+Les tests WSL ne prouvent donc pas une installation complète du cœur en laboratoire.
+Le kit local et le cœur déployé ont des commits différents ; le rendu déployé a
+été contrôlé séparément, sans assimiler les deux environnements.
+
+- 27 tests Python réussis sous WSL Debian (`python3 -B -m unittest discover -s tests -v`).
+- Contrôles JavaScript `node tests/test_ui.cjs` et `git diff --check` réussis.
+- Chrome : inspection de l'installation existante sans enregistrer de politique.
+- Prévisualisation locale avec le kit natif, iframe sandboxée et API fictive sans
+  connexion à une instance LERD : thèmes clair, sombre et accent alternatif ;
+  largeurs 320, 390, 768 et 1280 px, sans débordement horizontal du corps mesuré.
+- Parcours fictif : ouverture de protection, passage du compte au filtrage réseau,
+  résumé et confirmation, retour au formulaire puis annulation ; actions visibles
+  dans les dialogues à 320 et 390 px. Aucun enregistrement envoyé.
+- Recherche sans résultat, inventaire vide, erreur API et protection indisponible.
+- Revue statique complémentaire de la typographie et du responsive.
+- Intégration réelle : 17 projets / 24 cibles, recherche et actualisation,
+  ouverture/annulation d'une politique sans enregistrement. À 390 px : largeur
+  utile 375 px et scrollWidth 375 px, cartes actives, boutons 44 px ; actions du
+  formulaire dans le viewport. Sur ordinateur : corps 13 px, titre 16 px,
+  boutons 28 px, conformément au kit natif.
+- Cycle natif `lerd plugin install`, `remove`, `install`, `list` réussi avec le
+  binaire installé dans des répertoires XDG jetables ; fichiers installés vérifiés.
+  Ce test isolé portait encore le numéro beta.4 avec les corrections UX.
+- Puis réinstallation native réelle beta.5 sous l'utilisateur applicatif :
+  `lerd plugin remove lerd-access-sharing`, `lerd plugin install <dossier préparé>`,
+  `lerd plugin list`. Résultat : beta.5 chargée, 21 fichiers comparés au paquet,
+  règles de partage identiques avant/après, sauvegarde et retour arrière conservés.
+  Chrome rechargé après réinstallation : 17 projets / 24 cibles affichés.
+  Aucun redémarrage du cœur ou des sites, aucune publication au catalogue.
+
+Les fichiers exécutables et le manifeste livrés correspondent au contenu du
+commit de livraison ; ce rapport a été complété après installation. Le paquet
+installé contient donc la rédaction du rapport antérieure à ce dernier constat.
+
+## Limites et prochaine validation
+
+La prévisualisation ne remplace pas une installation sur un cœur compatible : elle
+ne valide ni le proxy, ni l'application effective des protections, ni l'intégration
+complète de l'action contextuelle. Accent alternatif synthétique : tous les thèmes
+personnalisés et leurs contrastes n'ont pas été audités. Aucun test sur appareil iOS
+physique, lecteur d'écran ou audit exhaustif clavier/contraste réalisé.
+
+Avant livraison : version précise, sauvegarde de la copie installée, rollback limité
+au plugin, règles actuelles conservées, puis validation dans le tableau de bord.
+Un push ne met pas à jour une installation existante.

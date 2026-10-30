@@ -2,7 +2,7 @@
 
 ## Statut et périmètre
 
-Version **0.2.0-beta.4**, expérimentale et utilisée localement. Le dépôt est public
+Version **0.2.0-beta.5**, expérimentale et utilisée localement. Le dépôt est public
 pour montrer l'avancement et recueillir des avis ; le plugin n'est pas prêt pour
 une diffusion générale, n'est pas une extension officielle et n'a pas été soumis
 au catalogue ou à la communauté LERD.

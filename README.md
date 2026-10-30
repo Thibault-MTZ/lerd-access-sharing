@@ -15,6 +15,11 @@ Il n'est pas nécessaire d'installer le plugin pour donner un avis sur son appro
 
 Documentation : [utilisation](DOCS.md) · [premiers repères techniques](docs/TECHNIQUE.md).
 
+**0.2.0-beta.5** harmonise la typographie et les contrôles avec le kit natif LERD,
+améliore le tactile et les libellés mobiles, et corrige l'état de lecture en erreur.
+Voir le [rapport de validation](docs/VALIDATION-UX.md) et les
+[étapes avant une proposition de bêta](docs/PREPARATION-BETA.md).
+
 La [proposition UX commune](docs/UX-COMMUNE.md) prépare la cohérence avec le futur
 plugin [Archives de projets](https://github.com/Thibault-MTZ/lerd-project-archive).
 Les préférences d'affichage et de repli restent à développer ; cette documentation
