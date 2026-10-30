@@ -19,7 +19,9 @@ compatibilité minimale avec le cœur, distincte de la version du plugin.
 1. **Contrat du cœur** : `/api/share-access`, l'héritage avec révisions et
    `ui.share_action` dépendent du fork personnel. Clarifier ces capacités avec
    LERD avant de promettre leur disponibilité sur une version officielle.
-   Tester aussi l'inventaire et le message d'indisponibilité sur le cœur officiel.
+   Inventaire et indisponibilité testés sur la bêta officielle dans Ubuntu WSL :
+   application bloquée correctement, mais formulaire indisponible et notification
+   d'échec trop ambigus. Améliorer la présentation des capacités absentes.
 2. **Reproductibilité** : refaire compilation du cœur et installation dans un labo
    Linux propre ; noter commit, toolchain, commandes et résultats. Le cœur déjà
    installé ne constitue pas une preuve de compilation WSL pour cette livraison.
@@ -43,5 +45,7 @@ soumission ni une garantie d'acceptation. Aucune discussion externe n'a été en
 
 Licence MIT, documentation française, pont natif, appels locaux et tests automatisés
 présents. Pas de service système, binaire ou dépendance téléchargée par le plugin.
-La priorité reste la compatibilité avec le cœur officiel, puis une validation
-d'installation indépendante et une revue des accès sur des projets synthétiques.
+Installation indépendante et cycle natif du plugin réussis sur la bêta officielle
+dans Ubuntu WSL, voir VALIDATION-UX.md. La priorité reste le contrat de protection
+avec le cœur officiel, sa présentation lorsqu'il manque, puis la compilation du
+fork et les tests complets de protection sur des projets synthétiques.
