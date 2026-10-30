@@ -70,6 +70,25 @@ installé contient donc la rédaction du rapport antérieure à ce dernier const
 
 ## Limites et prochaine validation
 
+### Compatibilité avec les distributions du cœur
+
+Vérification du 31 octobre 2026 via les releases et l'arbre Git officiels :
+
+| Cœur LERD | Preuve disponible | Conclusion |
+|---|---|---|
+| Stable officielle v1.37.1, commit b429ef4521699b24b3d48379469fe6cc81cce02d | Arbre source : système `internal/plugins` absent ; ajouts share-access absents | Incompatible avec ce plugin ; aucun essai d'exécution de la stable effectué |
+| Bêta officielle v1.38.0-beta.3 | Release identifiée, pas d'installation testée | À tester en labo isolé, notamment sans les capacités du fork |
+| Fork v1.38.0-beta.3-share-access.5, commit f088cd5 | Installation native et contrôles d'intégration décrits ci-dessus | Seule distribution validée en intégration pour cette livraison |
+
+Sources : [stable officielle](https://github.com/lerd-env/lerd/releases/tag/v1.37.1),
+[arbre de la stable](https://github.com/lerd-env/lerd/tree/b429ef4521699b24b3d48379469fe6cc81cce02d),
+[bêta officielle](https://github.com/lerd-env/lerd/releases/tag/v1.38.0-beta.3).
+Le passage de l'instance d'intégration à la stable n'a pas été effectué : il ne
+permettrait pas de tester le plugin et retirerait les capacités natives dont ses
+protections dépendent. La validation de compatibilité reste distincte d'un essai
+d'exécution. Une future stable comprenant le système de plugins devra être testée
+sur des projets jetables avant toute modification d'une instance utilisée.
+
 La prévisualisation ne remplace pas une installation sur un cœur compatible : elle
 ne valide ni le proxy, ni l'application effective des protections, ni l'intégration
 complète de l'action contextuelle. Accent alternatif synthétique : tous les thèmes
