@@ -63,10 +63,12 @@ restent en place pendant **Actualiser**, mais ne sont pas enregistrés entre
 deux ouvertures du plugin. Le tri initial place les partages actifs en premier.
 Sous 760 px, la liste passe automatiquement en cartes.
 
-Le texte courant utilise une échelle de 14 px, les informations secondaires
-12 px et les contrôles au moins 36 px de haut. La police, les couleurs, les
-contrastes et les palettes personnalisées restent fournis par le thème LERD,
-en mode clair comme en mode sombre. La zone de saisie défile à l’intérieur du
+Dans la version 0.2.0-beta.6, la recherche et les filtres rapides précèdent
+la liste. **Filtres et affichage** regroupe les tris et les filtres détaillés.
+La liste donne priorité à la publication et à la protection. **Détails** affiche
+l’activité du site, le code de refus et la limite disponibles. Dans le formulaire
+de protection, déplier **Réponse de refus et limite de requêtes** pour les régler.
+Les couleurs et la police suivent le thème LERD. La zone de saisie défile à l’intérieur du
 formulaire ; ses actions restent dans le pied de la même modal native.
 
 La page **Accès et partages** lit les sites et worktrees depuis l’API native.

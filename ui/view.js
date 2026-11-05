@@ -158,13 +158,6 @@ else (()=>{
   const policy=policyModes.get(row.access_summary.mode);
   if(!policy){cell.append(text('span','Mode inconnu','lerd-pill warn'));return cell}
   cell.append(text('span',policy.label,'lerd-pill '+policy.className));
-  const denial=row.access_summary.denial_status;
-  if(denial===403||denial===404)cell.append(text('div','Refus '+denial+(denial===404?' · Introuvable':' · Accès refusé'),'lerd-muted'));
-  const rate=row.access_summary.rate;
-  if(rate&&typeof rate.requests_per_second==='number'){
-   const detail=rate.requests_per_second>0?'Limite '+rate.requests_per_second+' req/s'+(typeof rate.burst==='number'?' · burst '+rate.burst:''):'Limite désactivée';
-   cell.append(text('div',detail,'lerd-muted'));
-  }
   const origin=inheritanceLabel(row);if(origin)cell.append(text('div',origin,'lerd-muted'));
   return cell;
  }
@@ -268,6 +261,7 @@ else (()=>{
   $('details-title').textContent=row.project+(row.branch?' · '+displayBranch(row):'');
   const fields=$('detail-fields');fields.replaceChildren();
   const add=(label,value)=>{fields.append(text('dt',label,'lerd-label'),text('dd',value,'lerd-muted'))};
+  add('Activité du site',runtimeStatus(row).label);
   add('Type',row.kind==='worktree'?'Worktree':'Site');
   if(row.domain)add('Domaine LERD',row.domain);
   if(row.framework)add('Framework',row.framework);
@@ -337,13 +331,16 @@ else (()=>{
  }
  function isFiltering(){return Boolean($('search').value.trim()||$('share-filter').value!=='all'||$('runtime-filter').value!=='all'||$('protection-filter').value!=='all')}
  function projectHeading(group){
-  const heading=text('div','','project-heading');const targets=[group.site,...group.worktrees].filter(Boolean);
+  const heading=text('div','','project-heading');
   const toggle=document.createElement('button');toggle.type='button';toggle.textContent=(collapsedProjects.has(group.project)?'▸ ':'▾ ')+group.project;toggle.setAttribute('aria-expanded',String(!collapsedProjects.has(group.project)));
   if(isFiltering()){toggle.textContent='▾ '+group.project;toggle.setAttribute('aria-expanded','true');toggle.disabled=true}
   toggle.addEventListener('click',()=>{if(collapsedProjects.has(group.project))collapsedProjects.delete(group.project);else collapsedProjects.add(group.project);render()});
   const active=activeShareCount(group,snapshot.native_access_available===true);
-  const hasPublic=targets.some(row=>shareStatus(row,snapshot.native_access_available===true).label==='Partage actif');
-  heading.append(toggle,text('span',active+' partage(s) actif(s)'+(group.worktrees.length?' · '+group.worktrees.length+' branche(s)':''),'lerd-pill '+(active?(hasPublic?'ok':'accent'):'neutral')));
+  const parts = [];
+  if(active)parts.push(active === 1 ? '1 partage actif' : active+' partages actifs');
+  if(group.worktrees.length)parts.push(group.worktrees.length === 1 ? '1 branche' : group.worktrees.length+' branches');
+  heading.append(toggle);
+  if(parts.length)heading.append(text('span', parts.join(' · '), 'group-summary'));
   if(group.site){const state=runtimeStatus(group.site);heading.append(text('span',state.label,'lerd-pill '+state.tone))}return heading;
  }
  function appendShareCard(row,container){
@@ -351,10 +348,10 @@ else (()=>{
   card.dataset.runtime=runtimeStatus(row).key;card.dataset.publication=row.visibility;
   const publication=publicationStatus(row);
   card.append(text('h3',row.kind==='worktree'?displayBranch(row):'Site principal'),text('span',publication.label,'lerd-pill '+publication.tone),targetAddress(row));
-  const runtimeState=runtimeStatus(row);card.append(text('span',runtimeState.label,'lerd-pill '+runtimeState.tone));
-  const runtime=[row.framework,row.php_version?'PHP '+row.php_version:null,row.node_version?'Node.js '+row.node_version:null].filter(Boolean);
-  if(runtime.length)card.append(text('p',runtime.join(' · '),'lerd-muted'));
-  card.append(text('p',protectionDescription(row),'lerd-muted'),targetActions(row));container.append(card);
+  const protection = protectionCell(row);
+  const line = text('div', '', 'card-policy');
+  line.append(text('span', 'Protection · '), ...protection.childNodes);
+  card.append(line,targetActions(row));container.append(card);
  }
  function appendShareRow(row){
   const tr=document.createElement('tr');const identity=document.createElement('td');
@@ -363,13 +360,11 @@ else (()=>{
   identity.append(text('strong',row.kind==='worktree'?'↳ '+displayBranch(row):'Site principal'));
   if(row.kind!=='worktree'&&displayBranch(row))identity.append(text('div',displayBranch(row),'lerd-muted'));
   if(row.url)identity.append(targetAddress(row));
-  const runtime=text('td','','runtime-cell');const runtimeState=runtimeStatus(row);
-  runtime.append(text('span',runtimeState.label,'lerd-pill '+runtimeState.tone));
   const state=document.createElement('td');
   const publication=publicationStatus(row);state.append(text('span',publication.label,'lerd-pill '+publication.tone));
   const protection=protectionCell(row);
   const actions=document.createElement('td');
-  actions.append(targetActions(row));tr.append(identity,runtime,state,protection,actions);$('rows').append(tr);
+  actions.append(targetActions(row));tr.append(identity,state,protection,actions);$('rows').append(tr);
  }
  function render(){
   if(!snapshot)return;
@@ -380,24 +375,25 @@ else (()=>{
   const cards=$('view-mode').value==='cards'||window.matchMedia('(max-width:760px)').matches;$('table-view').hidden=cards;$('cards-view').hidden=!cards;
   for(const id of ['expand-all','collapse-all']){$(id).disabled=isFiltering();$(id).title=isFiltering()?'Les résultats filtrés sont dépliés automatiquement':''}
   $('rows').replaceChildren();$('cards-view').replaceChildren();
-  let visibleTargets=0;
   for(const group of groups){
    const groupTargets=[group.site,...group.worktrees].filter(Boolean);
    const filtering=isFiltering();
    const isCollapsed=!filtering&&collapsedProjects.has(group.project);
    if(cards){
     const project=text('section','','lerd-card project-card');project.append(projectHeading(group));
-    if(!isCollapsed){const grid=text('div','','target-grid');for(const row of groupTargets){appendShareCard(row,grid);visibleTargets++}project.append(grid)}
+    if(!isCollapsed){const grid=text('div','','target-grid');for(const row of groupTargets){appendShareCard(row,grid)}project.append(grid)}
     $('cards-view').append(project);
    }else{
-    const header=document.createElement('tr');header.className='project-group';const headerCell=document.createElement('td');headerCell.colSpan=5;
+    const header=document.createElement('tr');header.className='project-group';const headerCell=document.createElement('td');headerCell.colSpan=4;
     headerCell.append(projectHeading(group));header.append(headerCell);$('rows').append(header);
-    if(!isCollapsed)for(const row of groupTargets){appendShareRow(row);visibleTargets++}
+    if(!isCollapsed)for(const row of groupTargets){appendShareRow(row)}
    }
   }
   $('empty').hidden=groups.length!==0;
   const matches=groups.reduce((sum,g)=>sum+g.worktrees.length+Number(Boolean(g.site)),0);
-  $('count').textContent=groups.length+' projets · '+matches+' cibles'+(visibleTargets<matches?' · '+(matches-visibleTargets)+' repliées':'');
+  $('count').textContent=groups.length+(groups.length===1?' projet':' projets')+' · '+matches+(matches===1?' cible':' cibles');
+  const activeFilters=['share-filter','runtime-filter','protection-filter'].filter(id=>$(id).value!=='all').length;
+  $('filter-count').textContent=activeFilters?' ('+activeFilters+')':'';
   for(const button of $('quick-filters').querySelectorAll('button')){
    const key=button.dataset.filter;
    const count=snapshot.shares.filter(row=>key==='all'||key==='public'&&row.visibility==='public'||key==='private'&&row.visibility==='private'||key==='closed'&&row.visibility==='closed'||key==='paused'&&runtimeStatus(row).key==='paused').length;
@@ -417,7 +413,7 @@ else (()=>{
    if(diagnostic)$('protection-filter').value='all';
    $('protection-filter').disabled=Boolean(diagnostic);
    for(const group of groupShares(data.shares))if(!knownProjects.has(group.project)){knownProjects.add(group.project);if(projectInitiallyCollapsed(group,data.native_access_available===true))collapsedProjects.add(group.project)}
-   render();$('status').textContent='Source : '+data.source+' · état lu à '+new Date().toLocaleTimeString('fr-FR');
+   render();$('status').textContent='Dernière lecture à '+new Date().toLocaleTimeString('fr-FR');
    if(!autoOpened&&context.intent==='access'){
     autoOpened=true;
     const row=data.shares.find(item=>item.project===scopedSite&&(item.branch||'')===scopedBranch&&item.visibility==='public'&&!item.paused);
