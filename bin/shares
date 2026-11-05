@@ -11,14 +11,19 @@ try:
     try:
         policies={(p['site'],p['branch']):p for p in native_policy(None)}
         result['native_access_available']=True
+        result['policy_state'] = 'read'
         for row in result['shares']:
+            project, branch = row['project'], row['branch'] or ''
+            if (project, branch) not in policies and (project, '') not in policies:
+                continue
             row['access_policy_reported']=True
             row['access_summary']=effective_summary(row['project'],row['branch'] or '',policies)
         result['limits']=[
             'Les règles natives protègent les partages publics et leurs ports directs ; les partages LAN restent distincts.',
             'Le port public et les règles de passerelles externes ne sont pas fournis par cet inventaire.',
             'Un partage public actif ne garantit pas son accès depuis Internet.']
-    except PolicyError:
+    except PolicyError as error:
+        result['policy_state'] = error.state
         result['native_access_available']=False
     print(json.dumps(result,ensure_ascii=False))
 except ReadError as exc:

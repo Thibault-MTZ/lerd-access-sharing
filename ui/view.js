@@ -113,6 +113,7 @@ else (()=>{
  let snapshot=null;
  let target=null;
  let detailReturnFocus=null;
+ let detailSequence=0;
  let autoOpened=false;
  let revision=null;
  let originalMode='closed';
@@ -127,6 +128,11 @@ else (()=>{
  const modes=new Set(['closed','public','ip','password','ip_and_password','ip_or_password']);
  const text=(tag,value,cls)=>{const element=document.createElement(tag);element.textContent=String(value??'');if(cls)element.className=cls;return element};
  const displayBranch=row=>row.git_branch||row.branch||'';
+ const diagnostics = {
+  absent: 'Cette instance ne fournit pas l’API des règles (HTTP 404). L’inventaire des partages reste disponible.',
+  denied: 'LERD refuse la lecture des règles depuis ce contexte. Leur état reste inconnu.',
+  read_error: 'La lecture des règles a échoué. Leur état reste inconnu. Vous pouvez actualiser.',
+ };
  const policyPath=row=>'policy?site='+encodeURIComponent(row.project)+'&branch='+encodeURIComponent(row.branch||'');
  const policyModes=new Map([
   ['closed',{label:'Refus total',className:'bad'}],['public',{label:'Sans contrôle IP/compte',className:'ok'}],
@@ -138,11 +144,14 @@ else (()=>{
   if(row.visibility==='private'){
    cell.append(text('span','LAN : hors portée','lerd-pill warn'));return cell;
   }
+  if(snapshot.native_access_available!==true){
+   cell.textContent='Non vérifiée';
+   return cell;
+  }
   if(row.visibility==='closed'){
    cell.append(text('span',row.access_policy_reported?'Règle préparée':'—',row.access_policy_reported?'lerd-pill warn':'lerd-muted'));return cell;
   }
   if(row.paused){cell.append(text('span','Partage en pause','lerd-pill warn'));return cell}
-  if(snapshot.native_access_available!==true){cell.append(text('span','Protection indisponible','lerd-pill warn'));return cell}
   if(row.access_policy_reported!==true||!row.access_summary||typeof row.access_summary.mode!=='string'){
    cell.append(text('span','Protection non rapportée','lerd-muted'));return cell;
   }
@@ -162,7 +171,8 @@ else (()=>{
  function parseResponse(value){return typeof value==='string'?JSON.parse(value):value}
  function customLerdMessage(error){
   const message=String(error&&error.message||'');
-  if(/\b404\b|not found|protections natives indisponibles/i.test(message))return 'Protection native indisponible pour cette cible. Vérifiez la version de LERD et que le site ou worktree existe.';
+  if(/cible ou route de protection introuvable/i.test(message))return 'LERD ne retrouve plus cette cible ou sa route de protection. Actualisez l’inventaire.';
+  if(/refuse l’accès/i.test(message))return diagnostics.denied;
   if(/règles ont changé|rules changed/i.test(message))return 'Les règles ont changé ailleurs. Rechargez la politique avant de réessayer.';
   return 'Impossible de lire ou d’enregistrer la politique d’accès.';
  }
@@ -238,9 +248,9 @@ else (()=>{
  }
  function protectionDescription(row){
   if(row.visibility==='private')return 'LAN : hors portée';
+  if(snapshot.native_access_available!==true)return 'Non vérifiée';
   if(row.paused)return row.access_policy_reported?'Règle préparée · partage en pause':'Partage en pause';
   if(row.visibility==='closed')return row.access_policy_reported?'Règle préparée · partage arrêté':'Partage arrêté';
-  if(snapshot.native_access_available!==true)return 'Protection indisponible';
   if(row.access_policy_reported!==true||!row.access_summary)return 'Protection non rapportée';
   const policy=policyModes.get(row.access_summary.mode);
   if(!policy)return 'Mode inconnu';
@@ -251,6 +261,9 @@ else (()=>{
   return policy.label+detail+denialDetail;
  }
  function openDetails(row,trigger){
+  detailSequence++;
+  $('probe-result').replaceChildren();
+  $('probe-result').hidden=true;
   detailReturnFocus=trigger||document.activeElement;
   $('details-title').textContent=row.project+(row.branch?' · '+displayBranch(row):'');
   const fields=$('detail-fields');fields.replaceChildren();
@@ -286,7 +299,41 @@ else (()=>{
   const actions=text('div','','target-actions');
   const details=document.createElement('button');details.type='button';details.textContent='Détails';details.setAttribute('aria-label','Détails de '+row.project+(row.branch?' · '+displayBranch(row):''));details.addEventListener('click',()=>openDetails(row,details));
   const configure=document.createElement('button');configure.type='button';configure.textContent='Protection';configure.setAttribute('aria-label','Configurer la protection pour '+row.project+(row.branch?' · '+displayBranch(row):''));configure.addEventListener('click',()=>openPolicy(row,configure));
-  actions.append(details,configure);return actions;
+  actions.append(details);
+  if(snapshot.native_access_available===true)actions.append(configure);
+  if(row.visibility==='public' && !row.paused && row.url){
+   const probe = text('button', 'Vérifier l’accès');
+   probe.type = 'button';
+   probe.addEventListener('click', () => probeAccess(row, probe));
+   actions.append(probe);
+  }
+  return actions;
+ }
+ async function probeAccess(row, trigger){
+  openDetails(row, trigger);
+  const sequence = detailSequence;
+  const output = $('probe-result');
+  output.hidden = false;
+  output.textContent = 'Vérification depuis l’hôte LERD…';
+  try {
+   const result = parseResponse(await lerd.api('verify', {
+    method: 'POST', body: {site: row.project, branch: row.branch || ''}
+   }));
+   if(sequence !== detailSequence)return;
+   if(result.site !== row.project || result.branch !== (row.branch || ''))throw new Error();
+   const time = new Date(result.observed_at).toLocaleString('fr-FR', {timeZoneName: 'short'});
+   const status = result.http_status === null ? 'Sans réponse HTTP' : 'HTTP '+result.http_status;
+   output.replaceChildren(
+    text('h3', 'Vérification anonyme'),
+    text('p', result.source+' · '+time),
+    text('p', 'HEAD '+result.url),
+    text('p', status+' · '+result.observation),
+    text('p', result.expected),
+    text('p', 'Ce trajet depuis l’hôte LERD ne vérifie pas l’accès depuis Internet.', 'lerd-muted')
+   );
+  } catch(error) {
+   if(sequence === detailSequence)output.textContent = 'Vérification impossible. Actualisez la cible puis réessayez.';
+  }
  }
  function isFiltering(){return Boolean($('search').value.trim()||$('share-filter').value!=='all'||$('runtime-filter').value!=='all'||$('protection-filter').value!=='all')}
  function projectHeading(group){
@@ -364,22 +411,30 @@ else (()=>{
    const data=parseResponse(await lerd.api('shares'));
    if(data.schema_version!==1||data.read_only!==true||!Array.isArray(data.shares))throw new Error('Réponse du plugin non reconnue.');
    snapshot=data;
+   const diagnostic = data.native_access_available === true ? '' : diagnostics[data.policy_state] || diagnostics.read_error;
+   $('policy-diagnostic').textContent=diagnostic;
+   $('policy-diagnostic').hidden=!diagnostic;
+   if(diagnostic)$('protection-filter').value='all';
+   $('protection-filter').disabled=Boolean(diagnostic);
    for(const group of groupShares(data.shares))if(!knownProjects.has(group.project)){knownProjects.add(group.project);if(projectInitiallyCollapsed(group,data.native_access_available===true))collapsedProjects.add(group.project)}
    render();$('status').textContent='Source : '+data.source+' · état lu à '+new Date().toLocaleTimeString('fr-FR');
    if(!autoOpened&&context.intent==='access'){
     autoOpened=true;
     const row=data.shares.find(item=>item.project===scopedSite&&(item.branch||'')===scopedBranch&&item.visibility==='public'&&!item.paused);
-    if(row)await openPolicy(row,null);
+    if(diagnostic)showInlinePolicyStatus(diagnostic);
+    else if(row)await openPolicy(row,null);
     else showInlinePolicyStatus('Cette cible n’a plus de partage public actif. Fermez cette fenêtre puis relancez Protection depuis le menu du partage.');
    }
+   return data.native_access_available === true;
   }catch(error){
-   $('status').textContent=error.message||'Lecture impossible.';
+   $('status').textContent=snapshot ? 'Actualisation impossible. Les données affichées proviennent de la dernière lecture.' : 'Lecture de l’inventaire impossible.';
    if(!snapshot){$('count').textContent='État indisponible';$('table-view').hidden=true;$('cards-view').hidden=true}
    if(contextIntent)showInlinePolicyStatus('Impossible de charger la cible depuis LERD. Fermez cette fenêtre puis réessayez.');
   }
   finally{$('refresh').disabled=false}
  }
  function showInlinePolicyStatus(message){
+  $('policy-fields').hidden=true;
   const dialog=$('policy-dialog');dialog.classList.add('inline-policy');dialog.open=true;
   $('policy-status').textContent=message;$('apply-policy').disabled=true;$('cancel-policy').textContent='Fermer';
  }
@@ -393,6 +448,7 @@ else (()=>{
   $('policy-dialog').close();if(returnFocus)returnFocus.focus();
  }
  async function openPolicy(row,trigger=returnFocus){
+  $('policy-fields').hidden=true;
   returnFocus=trigger||document.activeElement;
   target={project:row.project,branch:row.branch||''};revision=null;parentRevision=null;inheritanceAvailable=false;originalInherited=false;pendingReset=false;
   $('inheritance-field').hidden=true;$('inherit-parent').checked=false;$('reset-inheritance').hidden=true;updateInheritanceFields();
@@ -408,7 +464,8 @@ else (()=>{
    $('inheritance-field').hidden=!(target.branch&&inheritanceAvailable);$('inherit-parent').checked=Boolean(target.branch&&originalInherited);$('reset-inheritance').hidden=!(target.branch&&inheritanceAvailable&&!originalInherited);
    $('inheritance-badge').textContent=originalInherited?'Règles du parent':'Règles personnalisées';
    revision=policy.revision;originalMode=policy.mode;$('mode').value=policy.mode;$('networks').value=policy.networks.join('\n');$('denial-status').value=String(policy.denial_status===undefined?403:policy.denial_status);$('rate').value=String(policy.rate.requests_per_second);$('burst').value=String(policy.rate.burst);
-   renderUsers(policy.users);$('policy-status').textContent='Politique native · révision '+policy.revision+'. Les mots de passe ne sont pas lisibles.';
+   $('policy-fields').hidden=false;
+   renderUsers(policy.users);$('policy-status').textContent='Règle lue · révision '+policy.revision+'. Les mots de passe ne sont pas lisibles.';
    $('apply-policy').disabled=false;updateModeFields();updateInheritanceFields();(usesParentRules()?$('inherit-parent'):$('mode')).focus();
   }catch(error){$('policy-status').textContent=customLerdMessage(error);$('apply-policy').disabled=true}
  }
@@ -473,8 +530,7 @@ else (()=>{
    // Le secret quitte le DOM dès la fin de la requête, succès ou erreur.
    clearCredentials();
    $('policy-dialog').close();
-   await refresh();
-   $('status').textContent='Règles enregistrées et liste actualisée.';
+   if(await refresh())$('status').textContent='Règles enregistrées et liste actualisée.';
    const focusTarget=[...document.querySelectorAll('#rows button,#cards-view button')].find(button=>button.getAttribute('aria-label')===returnFocus?.getAttribute('aria-label'));
    (focusTarget||$('refresh')).focus();
   }catch(error){clearCredentials();$('confirm-dialog').close();$('dialog-error').textContent=customLerdMessage(error);$('dialog-error').focus?.()}

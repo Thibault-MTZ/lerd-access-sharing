@@ -17,6 +17,11 @@ api:
     methods: [GET, POST]
     run: bin/policy
     loopback_only: true
+  - path: verify
+    methods: [POST]
+    run: bin/verify
+    loopback_only: true
+    timeout: 45s
 ui:
   page:
     title: Accès et partages

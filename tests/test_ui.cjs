@@ -81,7 +81,7 @@ assert.match(script,/Partage arrêté/);
 assert.match(script,/Règle préparée/);
 assert.match(script,/Sans contrôle/);
 assert.match(script,/Filtrage IP/);
-assert.match(script,/protections natives indisponibles/i);
+assert.match(html,/id="policy-fields" hidden/);
 assert.match(script,/Les règles ont changé ailleurs\. Rechargez la politique/);
 assert.match(script,/Array\.from\(credential\.username\)\.length>128/);
 assert.match(script,/credential\.username\.includes\('\:'\)/);

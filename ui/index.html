@@ -97,6 +97,7 @@
    <span id="count" class="lerd-pill">Chargement…</span>
   </div>
   <p id="status" role="status" class="lerd-muted"></p>
+  <p id="policy-diagnostic" role="status" hidden></p>
   <div id="table-view" class="table-scroll lerd-card flush"><table aria-label="Arborescence des projets et worktrees"><thead><tr><th>Projet / branche et adresse</th><th>État LERD</th><th>Publication</th><th>Protection native</th><th>Actions</th></tr></thead><tbody id="rows"></tbody></table></div>
   <div id="cards-view" hidden></div>
   <p id="empty" class="lerd-empty" hidden>Aucun résultat. Essayez un autre filtre ou effacez la recherche.</p>
@@ -114,6 +115,7 @@
    <h2 id="dialog-title">Protection d’accès</h2>
    <p id="target-label" class="lerd-muted"></p>
    <p id="policy-status" role="status" aria-live="polite" class="lerd-muted">En attente de la politique native…</p>
+   <div id="policy-fields" hidden>
    <section id="inheritance-field" class="lerd-card lerd-section" hidden>
     <p id="inheritance-badge" class="lerd-pill accent"></p>
     <label class="inheritance-choice"><input id="inherit-parent" type="checkbox"> Utiliser les règles du projet parent</label>
@@ -176,6 +178,7 @@
     </div>
    </section>
    <div class="lerd-card"><p class="lerd-label">Résumé avant application</p><p id="impact-summary" class="lerd-muted" aria-live="polite"></p></div>
+   </div>
    <p id="dialog-error" role="alert" aria-live="assertive" tabindex="-1" class="lerd-muted"></p>
   </section>
    <div class="dialog-actions lerd-toolbar">
@@ -190,6 +193,7 @@
    <section class="dialog-body lerd-section">
     <h2 id="details-title">Détails de la cible</h2>
     <dl id="detail-fields" class="details-grid"></dl>
+    <div id="probe-result" role="status" aria-live="polite" hidden></div>
    </section>
    <div class="dialog-actions lerd-toolbar"><button id="close-details" type="button">Fermer</button></div>
   </div>

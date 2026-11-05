@@ -1,5 +1,6 @@
 """Contrat de configuration des protections du proxy natif LERD."""
 import ipaddress
+import http.client
 import json
 import math
 import os
@@ -15,6 +16,10 @@ DENIAL_STATUSES = {403, 404}
 
 class PolicyError(RuntimeError):
     """Message public sans contenu distant ni identifiant secret."""
+
+    def __init__(self, message, state='read_error'):
+        super().__init__(message)
+        self.state = state
 
 
 def identity(value, label, optional=False):
@@ -177,10 +182,13 @@ def native_policy(site, branch='', update=None, environ=None):
             raise PolicyError('La réponse native concerne une autre cible.')
         return result
     except urllib.error.HTTPError as error:
-        messages = {404: 'Protections natives indisponibles ou cible inconnue. Vérifiez la version de LERD.',
+        if error.code == 404 and exporting:
+            raise PolicyError('API des règles absente (HTTP 404).', 'absent') from None
+        if error.code in (401, 403):
+            raise PolicyError('LERD refuse l’accès aux règles dans ce contexte.', 'denied') from None
+        messages = {404: 'Cible ou route de protection introuvable.',
                     409: 'Les règles ont changé ailleurs. Rechargez avant de réessayer.',
-                    400: 'Configuration refusée par LERD. Vérifiez les IP, comptes et limites.',
-                    403: 'LERD refuse cette modification depuis ce contexte.'}
+                    400: 'Configuration refusée par LERD. Vérifiez les IP, comptes et limites.'}
         raise PolicyError(messages.get(error.code, 'Requête native refusée. Aucune confirmation d’application.')) from None
-    except (OSError, ValueError):
+    except (OSError, ValueError, http.client.HTTPException):
         raise PolicyError('Impossible de lire ou appliquer les protections natives.') from None

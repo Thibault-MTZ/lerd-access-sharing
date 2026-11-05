@@ -11,6 +11,28 @@ l'édition est indisponible. Il ne démarre ou n'arrête aucun partage.
 
 Les paramètres de publication restent dans les menus de partage de LERD.
 
+L’inventaire vérifie la capacité de lecture en demandant les règles à LERD.
+Un message commun indique si la route manque (404 sur la lecture globale),
+si LERD refuse l’accès (401/403), ou si la lecture a échoué. Actualiser permet
+de réessayer. La liste des projets reste consultable. Seules les règles lues,
+directement ou via le parent, alimentent le résumé des protections.
+
+Pour une cible publiée et active, **Vérifier l’accès** ouvre ses détails et
+envoie un `HEAD /` anonyme depuis l’hôte LERD vers l’adresse que l’inventaire
+natif vient de fournir. Le navigateur transmet uniquement le projet et la branche.
+La sonde utilise la connexion directe et la validation TLS du système. Elle
+n’envoie ni cookie, ni identifiant, ni jeton LERD, et laisse les redirections
+au premier statut reçu. Le résultat présente le trajet, l’heure, le statut HTTP
+et l’attente issue d’une lecture de la règle de cette cible.
+
+Un 401 accompagné d’un défi Basic confirme ce défi sur le trajet observé.
+L’application ou une passerelle peut aussi produire la réponse. Un 200 local
+ne valide pas l’accès depuis Internet. Les règles IP dépendent de l’adresse
+vue par le proxy. Un code 405 peut signaler que le serveur refuse HEAD.
+Un problème DNS, TLS ou un délai dépassé laisse le statut HTTP inconnu.
+La sonde exige une URL de partage à la racine et utilise le nom publié,
+sans deviner le port interne ni tester les tunnels ou les partages LAN.
+
 Sur un cœur compatible avec `ui.share_action`, **Protection d’accès** apparaît
 dans le menu de partage pour une cible dont le partage proxy est actif. Le
 formulaire s'ouvre dans le contexte exact du site ou du worktree, sans modifier
