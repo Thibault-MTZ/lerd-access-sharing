@@ -1,45 +1,20 @@
 # Suivi des bugs
 
-État au 14 novembre 2026. Les identifiants ci-dessous désignent les entrées de ce
-document, pas des numéros d'issues GitHub.
+Depuis le 14 novembre 2026, le suivi de référence est assuré par les
+[issues GitHub du plugin](https://github.com/Thibault-MTZ/lerd-access-sharing/issues).
+Ce fichier conserve uniquement les liens de migration, sans dupliquer les statuts.
 
-| Référence | Problème | Statut | Version ou dépendance |
-|---|---|---|---|
-| ACC-001 | Le diagnostic backend HTTP 404 ne nommait pas la capacité à vérifier dans le cœur | Corrigé et couvert par un test de régression | Plugin 0.2.0-beta.7 |
-| CORE-001 | Après remplacement du cœur personnalisé, action de protection absente et API de règles indisponible | Dépendance au cœur, ouverte pour la compatibilité officielle | Le plugin seul ne peut pas rétablir ces fonctions |
+| Ancienne référence | Issue de référence |
+|---|---|
+| ACC-001 — Diagnostic backend HTTP 404 | [Plugin #1](https://github.com/Thibault-MTZ/lerd-access-sharing/issues/1) |
+| CORE-001 — Extensions de protection après mise à jour du cœur | [Fork personnel LERD #1](https://github.com/Thibault-MTZ/lerd/issues/1) |
 
-## ACC-001 — Diagnostic de capacité absente
+Les descriptions des issues conservent les dates historiques et les preuves
+disponibles. Leur date de création GitHub est celle du transfert, le 14 novembre
+2026. L'horodatage des fichiers du 12 novembre est distingué de la date exacte de
+l'incident, qui n'est pas établie. Les notes de version restent dans
+[CHANGELOG.md](../CHANGELOG.md).
 
-Reproduction isolée : un serveur local simulé expose l'inventaire des sites, puis
-répond 404 à l'export `/api/share-access?export=1`.
-
-Résultat attendu : `native_policy` lève une erreur d'état `absent` qui nomme le
-contrat requis. `bin/shares` conserve l'inventaire, rapporte
-`native_access_available: false` et n'invente aucune règle de protection.
-
-Preuve automatisée :
-`tests/test_verification.py::VerificationTests.test_missing_api_names_required_core_capability`.
-La correction porte sur le message backend ; l'interface affiche déjà un message
-d'indisponibilité selon l'état `absent`.
-
-## CORE-001 — Régression lors d'un changement de distribution du cœur
-
-Incident retrouvé après passage d'un cœur personnel 1.38.0-perso.1 à une base
-1.39.0-beta.2 (fdcd4bfa) sans les extensions de protection. Le correctif
-d'intégration repose sur le report de ces extensions dans un cœur personnalisé.
-
-Le 14 novembre, l'instance inspectée annonce 1.39.0-beta.2-perso.2, sans identifiant
-de commit intégré au binaire. Cette observation ne suffit pas à certifier sa
-provenance ni à valider les protections de bout en bout.
-
-Pour clore la compatibilité d'une distribution : identifier le commit exact,
-vérifier l'API, l'action contextuelle et l'application des règles sur des cibles
-jetables, notamment le port public direct. La présence des règles sur disque ou
-du numéro de version du plugin ne remplace pas ces contrôles.
-
-## Signaler un nouveau bug
-
-Utiliser le [formulaire d'issue](https://github.com/Thibault-MTZ/lerd-access-sharing/issues/new?template=bug_report.yml).
-Indiquer les versions du plugin et du cœur, la distribution, les étapes, le
-résultat attendu et celui observé. Pour un problème visuel, préciser navigateur,
-thème et dimensions de la fenêtre. Masquer domaines privés, identifiants et jetons.
+Pour un nouveau signalement, utiliser le
+[formulaire de bug](https://github.com/Thibault-MTZ/lerd-access-sharing/issues/new?template=bug_report.yml)
+sans joindre d'identifiants, de jetons ni de configuration privée.

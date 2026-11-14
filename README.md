@@ -19,7 +19,8 @@ Documentation : [utilisation](DOCS.md) · [premiers repères techniques](docs/TE
 `/api/share-access`. Elle reprend l'interface plus lisible et la vérification
 anonyme ajoutées en beta.6. Ce correctif ne rétablit pas une API absente du cœur.
 Les [notes de version](CHANGELOG.md) distinguent les corrections du plugin et
-les dépendances au cœur ; le [suivi des bugs](docs/SUIVI-BUGS.md) précise leur statut.
+les dépendances au cœur ; les [issues GitHub](https://github.com/Thibault-MTZ/lerd-access-sharing/issues)
+font référence pour le suivi des bugs.
 Voir le [rapport de validation](docs/VALIDATION-UX.md) et les
 [étapes avant une proposition de bêta](docs/PREPARATION-BETA.md).
 

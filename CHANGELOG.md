@@ -9,7 +9,8 @@ Publication du correctif retrouvé dans une installation datée du 12 novembre.
 
 ### Correction
 
-- **ACC-001** : le message backend d'absence de l'API nomme désormais
+- **[Issue #1](https://github.com/Thibault-MTZ/lerd-access-sharing/issues/1)**
+  (ancienne référence ACC-001) : le message backend d'absence de l'API nomme désormais
   `/api/share-access` et indique de vérifier cette capacité dans le cœur LERD.
   L'état `absent` et l'inventaire en lecture seule sont conservés. L'interface
   continue d'utiliser son diagnostic existant associé à cet état.
@@ -23,7 +24,8 @@ Le remplacement d'un cœur personnalisé par une distribution dépourvue de
 `/api/share-access` et de `ui.share_action` peut faire disparaître les protections
 et leur action contextuelle. **Mettre à jour le plugin seul ne rétablit pas ces
 capacités.** Un fichier de règles encore présent ne prouve pas leur application.
-Voir [ACC-001 et CORE-001](docs/SUIVI-BUGS.md).
+Voir le [correctif du plugin #1](https://github.com/Thibault-MTZ/lerd-access-sharing/issues/1)
+et la [dépendance au cœur #1](https://github.com/Thibault-MTZ/lerd/issues/1).
 
 ### Validation
 
