@@ -25,7 +25,7 @@ Le remplacement d'un cœur personnalisé par une distribution dépourvue de
 et leur action contextuelle. **Mettre à jour le plugin seul ne rétablit pas ces
 capacités.** Un fichier de règles encore présent ne prouve pas leur application.
 Voir le [correctif du plugin #1](https://github.com/Thibault-MTZ/lerd-access-sharing/issues/1)
-et la [dépendance au cœur #1](https://github.com/Thibault-MTZ/lerd/issues/1).
+et la [dépendance au cœur #2](https://github.com/Thibault-MTZ/lerd-access-sharing/issues/2).
 
 ### Validation
 

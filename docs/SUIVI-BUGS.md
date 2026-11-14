@@ -7,7 +7,7 @@ Ce fichier conserve uniquement les liens de migration, sans dupliquer les statut
 | Ancienne référence | Issue de référence |
 |---|---|
 | ACC-001 — Diagnostic backend HTTP 404 | [Plugin #1](https://github.com/Thibault-MTZ/lerd-access-sharing/issues/1) |
-| CORE-001 — Extensions de protection après mise à jour du cœur | [Fork personnel LERD #1](https://github.com/Thibault-MTZ/lerd/issues/1) |
+| CORE-001 — Extensions de protection après mise à jour du cœur | [Plugin #2](https://github.com/Thibault-MTZ/lerd-access-sharing/issues/2) |
 
 Les descriptions des issues conservent les dates historiques et les preuves
 disponibles. Leur date de création GitHub est celle du transfert, le 14 novembre
