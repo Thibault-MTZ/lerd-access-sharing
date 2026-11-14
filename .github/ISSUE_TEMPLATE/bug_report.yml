@@ -1,0 +1,48 @@
+name: Signaler un bug
+description: Décrire un problème reproductible du plugin Accès et partages.
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: "Ne joignez aucun mot de passe, jeton, fichier de règles privé ou adresse interne."
+  - type: input
+    id: plugin_version
+    attributes:
+      label: Version du plugin
+      placeholder: 0.2.0-beta.7
+    validations:
+      required: true
+  - type: input
+    id: core_version
+    attributes:
+      label: Version et origine du cœur LERD
+      description: Version exacte, officiel ou fork, commit si disponible.
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environnement
+      description: OS et version, WSL éventuel, navigateur, thème et dimensions pour un problème visuel.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Étapes de reproduction
+      description: Utiliser des noms fictifs et préciser site ou worktree.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Résultat attendu
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Résultat observé
+      description: Message exact ou capture expurgée. Préciser si le problème suit une mise à jour du cœur.
+    validations:
+      required: true

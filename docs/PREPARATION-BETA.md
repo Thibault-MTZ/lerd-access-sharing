@@ -1,5 +1,10 @@
 # Avant une proposition de bêta — 31 octobre 2026
 
+Actualisation du 14 novembre : la version publiée est désormais beta.7.
+Le diagnostic de capacité et la lisibilité ont évolué depuis cet état historique.
+Voir le [suivi actuel](SUIVI-BUGS.md) et la [validation beta.7](VALIDATION-BETA7.md).
+Les besoins de validation du cœur et de couverture multiplateforme restent ouverts.
+
 La 0.2.0-beta.5 est une bêta personnelle testée, pas une version approuvée au catalogue.
 
 ## Nommage et version

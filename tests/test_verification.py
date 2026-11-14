@@ -13,6 +13,7 @@ from urllib.parse import parse_qs, urlsplit
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from access_probe import observe
+from native_policy import PolicyError, native_policy
 
 
 class Lab(BaseHTTPRequestHandler):
@@ -117,6 +118,19 @@ class VerificationTests(unittest.TestCase):
     def test_invalid_export_preserves_inventory(self):
         self.lab.policies = [{'unexpected': True}]
         self.assertEqual(self.result('shares')['policy_state'], 'read_error')
+
+    def test_missing_api_names_required_core_capability(self):
+        self.lab.policy_status = 404
+        env = dict(LERD_API_URL=self.url, LERD_API_TOKEN=self.lab.token)
+        with self.assertRaises(PolicyError) as caught:
+            native_policy(None, environ=env)
+        self.assertEqual(caught.exception.state, 'absent')
+        self.assertIn('/api/share-access', str(caught.exception))
+        self.assertIn('cœur LERD', str(caught.exception))
+        snapshot = self.result('shares')
+        self.assertFalse(snapshot['native_access_available'])
+        self.assertEqual(snapshot['policy_state'], 'absent')
+        self.assertEqual(len(snapshot['shares']), 2)
 
     def test_anonymous_basic_challenge(self):
         result = self.result('verify', self.target)

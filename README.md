@@ -15,15 +15,15 @@ Il n'est pas nécessaire d'installer le plugin pour donner un avis sur son appro
 
 Documentation : [utilisation](DOCS.md) · [premiers repères techniques](docs/TECHNIQUE.md).
 
-**0.2.0-beta.5** harmonise la typographie et les contrôles avec le kit natif LERD,
-améliore le tactile et les libellés mobiles, et corrige l'état de lecture en erreur.
+**0.2.0-beta.7** précise le diagnostic backend lorsque le cœur ne fournit pas
+`/api/share-access`. Elle reprend l'interface plus lisible et la vérification
+anonyme ajoutées en beta.6. Ce correctif ne rétablit pas une API absente du cœur.
+Les [notes de version](CHANGELOG.md) distinguent les corrections du plugin et
+les dépendances au cœur ; le [suivi des bugs](docs/SUIVI-BUGS.md) précise leur statut.
 Voir le [rapport de validation](docs/VALIDATION-UX.md) et les
 [étapes avant une proposition de bêta](docs/PREPARATION-BETA.md).
 
-La [proposition UX commune](docs/UX-COMMUNE.md) prépare la cohérence avec le futur
-plugin [Archives de projets](https://github.com/Thibault-MTZ/lerd-project-archive).
-Les préférences d'affichage et de repli restent à développer ; cette documentation
-ne change pas les réglages de la version actuelle.
+Les préférences d'affichage et de repli restent à développer.
 
 Plugin natif local, fondé sur le squelette produit par `lerd plugin new`.
 Le dépôt est indépendant de toute configuration d’hébergement.

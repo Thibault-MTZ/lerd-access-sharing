@@ -183,7 +183,7 @@ def native_policy(site, branch='', update=None, environ=None):
         return result
     except urllib.error.HTTPError as error:
         if error.code == 404 and exporting:
-            raise PolicyError('API des règles absente (HTTP 404).', 'absent') from None
+            raise PolicyError('API des protections absente (HTTP 404). Vérifiez que le cœur LERD inclut /api/share-access.', 'absent') from None
         if error.code in (401, 403):
             raise PolicyError('LERD refuse l’accès aux règles dans ce contexte.', 'denied') from None
         messages = {404: 'Cible ou route de protection introuvable.',
